@@ -14,7 +14,7 @@ public class Selector extends MiniGui {
 
     @Override
     protected JDialog crear() {
-        JDialog dialogo = new JDialog(propietario, "Panel secundario", false);
+        JDialog dialogo = new JDialog(propietario, "Biblioteca", false);
 
         int anchoPantalla = propietario.getWidth();
         int altoPantalla = propietario.getHeight();
