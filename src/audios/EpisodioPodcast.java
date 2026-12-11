@@ -7,9 +7,9 @@ public class EpisodioPodcast extends Audio {
 
     public EpisodioPodcast(String titulo, String nombrePodcast,
                            int numeroEpisodio, String rutaSonido,
-                           String rutaPortada) {
+                           String rutaPortada,String tipo) {
 
-        super(titulo, rutaSonido, rutaPortada);
+        super(titulo, rutaSonido, rutaPortada,tipo);
 
         this.nombrePodcast = nombrePodcast;
         this.numeroEpisodio = numeroEpisodio;

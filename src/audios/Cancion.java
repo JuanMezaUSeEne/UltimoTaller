@@ -7,9 +7,9 @@ public class Cancion extends Audio {
     private String genero;
 
     public Cancion(String titulo, String artista, String genero,
-                   String rutaSonido, String rutaPortada) {
+                   String rutaSonido, String rutaPortada,String  tipo) {
 
-        super(titulo, rutaSonido, rutaPortada);
+        super(titulo, rutaSonido, rutaPortada, tipo);
 
         this.artista = artista;
         this.genero = genero;

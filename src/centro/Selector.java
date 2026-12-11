@@ -5,7 +5,7 @@ import javax.swing.*;
 /** Panel secundario: lista de canciones. */
 public class Selector extends MiniGui {
 
-    private final Runnable alSeleccionar;   // aviso a Gui cuando se elige una canción
+    private Runnable alSeleccionar;   // aviso a Gui cuando se elige una canción
 
     public Selector(JFrame propietario, Runnable alSeleccionar) {
         super(propietario);
@@ -49,7 +49,12 @@ public class Selector extends MiniGui {
 
         DefaultListModel<String> modelo = new DefaultListModel<>();
         for (var a : audios) {
-            modelo.addElement(a.getTitulo());
+        	System.out.println(a.getTipo());
+        	if(a.getTipo().equals("podcast")) {
+            modelo.addElement("- "+a.getTitulo());
+        	}else {
+        		modelo.addElement("+ "+a.getTitulo());
+        	}
         }
 
         JList<String> lista = new JList<>(modelo);
@@ -75,8 +80,7 @@ public class Selector extends MiniGui {
         JScrollPane cuadro = new JScrollPane(lista);
         cuadro.getViewport().setBackground(negro);
 
-        var borde = BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(gris, 2), "General");
+        var borde = BorderFactory.createTitledBorder(BorderFactory.createLineBorder(gris, 2), "General");
         borde.setTitleColor(blanco);
         borde.setTitleJustification(2);
         cuadro.setBorder(borde);

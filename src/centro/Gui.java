@@ -8,14 +8,18 @@ import javax.swing.*;
 
 public class Gui {
 
-    private static final String RUTA_ICONO = "C:\\Users\\Juan\\eclipse-workspace\\UltimoTaller\\materiales\\imagenes\\boton biblioteca.png";
+    private static final String RUTA_ICONO = "materiales/imagenes/boton biblioteca.png";
     private static final String RUTA_MARCADOR = null;     // o la ruta de tu imagen
 
     private JFrame ventanaPrincipal;
     private JLabel etiquetaImagen;     // capa de abajo (el fondo)
     private JLabel etiquetaCancion;    // capa intermedia (imagen de la canción)
     private BarraProgreso barraProgreso;
+    
+    private static final float OPACIDAD_SONANDO = 1.0f;
+    private static final float OPACIDAD_PAUSA = 0.35f;
 
+    private Ecualizador ecualizador;
     private Selector selector;
     private final TransicionImagen transicionCancion = new FundidoOpacidad(0.7f, 500);
 
@@ -23,6 +27,8 @@ public class Gui {
         SwingUtilities.invokeLater(() -> {
             crearVentanaPrincipal();
             programar(1500, selector::mostrar);
+            eq ecu = new eq();
+            ecu.setVisible(true);
         });
     }
 
@@ -37,7 +43,7 @@ public class Gui {
     private void crearVentanaPrincipal() {
         var negro = UIManager.getColor("textText");
 
-        ventanaPrincipal = new JFrame("Reproductor de Música");
+        ventanaPrincipal = new JFrame("Frutiger Player");
         ventanaPrincipal.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         ventanaPrincipal.setExtendedState(JFrame.MAXIMIZED_BOTH);
         ventanaPrincipal.getContentPane().setBackground(negro);
@@ -71,7 +77,7 @@ public class Gui {
                 etiquetaImagen.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 etiquetaCancion.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 // Área de interacción y recorrido: x, y, ancho, alto
-                barraProgreso.setBounds(510, 470 - 115, 600, 100);
+                barraProgreso.setBounds(510, 470 - 135, 600, 100);
                 mostrarFondo();
             }
         });
@@ -99,6 +105,47 @@ public class Gui {
         actualizador.start();
 
         ventanaPrincipal.setVisible(true);
+        
+        
+        JButton play = new JButton();
+        
+        play.addActionListener(e -> Biblioteca.alternarPausa());
+        
+        
+        
+        
+        
+        
+        ecualizador = new Ecualizador(ventanaPrincipal);
+        JButton botonEq = new JButton("Ecualizador");
+        botonEq.addActionListener(e -> ecualizador.mostrar());
+        barra.add(Box.createHorizontalStrut(10));
+        barra.add(botonEq);
+        
+        try {
+            BufferedImage img = ImageIO.read(new java.io.File("materiales/imagenes/ecualizador.png"));
+
+            BufferedImage escalada = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = escalada.createGraphics();
+            g2.drawImage(img, 0, 0, 200, 100, null);
+            g2.dispose();
+
+            botonEq.setIcon(new ImageIcon(escalada));
+        } catch (Exception ex) {
+            botonEq.setText("Equalizador");
+            
+        }
+        
+        botonEq.setForeground(Color.WHITE);
+        botonEq.setBorderPainted(false);
+        botonEq.setContentAreaFilled(false);
+        botonEq.setFocusPainted(false);
+        botonEq.setOpaque(false);
+        botonEq.setBorder(BorderFactory.createEmptyBorder());
+        botonEq.setMargin(new java.awt.Insets(0, 0, 0, 0));
+        botonEq.setPreferredSize(new java.awt.Dimension(3000, 100));
+        botonEq.setMaximumSize(new java.awt.Dimension(3000, 100));
+        
     }
 
     /** Dibuja el fondo llenando toda la capa de abajo, sin animación. */

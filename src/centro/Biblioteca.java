@@ -20,6 +20,8 @@ public class Biblioteca {
     private ArrayList<Audio> audios;
     private ArrayList<Playlist> playlists;
     private BufferedImage imagenActual;
+    private static Clip clipActual;
+    private static boolean pausado = false;
 
     private Biblioteca() {
         audios = new ArrayList<>();
@@ -47,7 +49,7 @@ public class Biblioteca {
     public java.util.ArrayList<Audio> getAudios() {
         return audios;   // la lista donde guardas lo que recibe agregarAudio(...)
     }
-    private Clip clipActual;
+    
 
     /** Detiene la canción actual (si hay) y reproduce la indicada. */
     public void reproducir(Audio audio) {
@@ -71,6 +73,27 @@ public class Biblioteca {
         }
     }
 
+    public static void alternarPausa() {
+        if (clipActual == null) return;
+        if (pausado) {
+            if (clipActual.getMicrosecondPosition() >= clipActual.getMicrosecondLength()) {
+                clipActual.setFramePosition(0);   // si ya había terminado, vuelve a empezar
+            }
+            clipActual.start();
+            pausado = false;
+        } else if (clipActual.isRunning()) {
+            clipActual.stop();                    // stop() conserva la posición
+            pausado = true;
+        }
+    }
+
+    public boolean estaReproduciendo() {
+        return clipActual != null && !pausado && clipActual.isRunning();
+    }
+    
+    
+    
+    
     
     public long getPosicionMicros() {
         return clipActual == null ? 0 : clipActual.getMicrosecondPosition();

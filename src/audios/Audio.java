@@ -6,12 +6,14 @@ public abstract class Audio {
     private String rutaSonido;
     private String rutaPortada;
     private double duracion;
+    private String tipo;
 
-    public Audio(String titulo, String rutaSonido, String rutaPortada) {
+    public Audio(String titulo, String rutaSonido, String rutaPortada,String tipo) {
         this.titulo = titulo;
         this.rutaSonido = rutaSonido;
         this.rutaPortada = rutaPortada;
         this.duracion = 0;
+        this.tipo = tipo;
     }
 
     public String getTitulo() {
@@ -45,8 +47,18 @@ public abstract class Audio {
     public void setDuracion(double duracion) {
         this.duracion = duracion;
     }
+    
+    
 
-    public abstract void reproducir();
+    public String getTipo() {
+		return tipo;
+	}
+
+	public void setTipo(String tipo) {
+		this.tipo = tipo;
+	}
+
+	public abstract void reproducir();
 
     public abstract String getInformacion();
 }

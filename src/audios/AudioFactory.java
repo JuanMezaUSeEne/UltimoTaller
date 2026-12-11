@@ -20,12 +20,12 @@ public class AudioFactory {
 
             case "cancion":
 
-                return new Cancion(datos[1].trim(),datos[2].trim(),datos[3].trim(),datos[4].trim(),datos[5].trim());
+                return new Cancion(datos[1].trim(),datos[2].trim(),datos[3].trim(),datos[4].trim(),datos[5].trim(),datos[0].trim());
 
             case "podcast":
 
                 try {
-                    return new EpisodioPodcast(datos[1].trim(),datos[2].trim(),Integer.parseInt(datos[3].trim()),datos[4].trim(),datos[5].trim());
+                    return new EpisodioPodcast(datos[1].trim(),datos[2].trim(),Integer.parseInt(datos[3].trim()),datos[4].trim(),datos[5].trim(),datos[0].trim());
 
                 } catch (NumberFormatException e) {
                     return null;
