@@ -1,6 +1,6 @@
 package audios;
 
-public abstract class Audio {
+public abstract class Audio{
 
     private String titulo;
     private String rutaSonido;
@@ -61,4 +61,5 @@ public abstract class Audio {
 	public abstract void reproducir();
 
     public abstract String getInformacion();
+   
 }

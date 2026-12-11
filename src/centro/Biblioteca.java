@@ -22,6 +22,7 @@ public class Biblioteca {
     private BufferedImage imagenActual;
     private static Clip clipActual;
     private static boolean pausado = false;
+    private Audio audioActual;
 
     private Biblioteca() {
         audios = new ArrayList<>();
@@ -37,6 +38,10 @@ public class Biblioteca {
         return instancia;
     }
 
+    public Audio getAudioActual() {
+        return audioActual;
+    }
+    
     public void agregarAudio(String linea) {
 
         Audio audio = AudioFactory.crearAudio(linea);

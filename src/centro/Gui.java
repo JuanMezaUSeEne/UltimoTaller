@@ -6,6 +6,8 @@ import java.awt.image.BufferedImage;
 import java.awt.Graphics2D;
 import javax.swing.*;
 
+import audios.Audio;
+
 public class Gui {
 
     private static final String RUTA_ICONO = "materiales/imagenes/boton biblioteca.png";
@@ -15,6 +17,8 @@ public class Gui {
     private JLabel etiquetaImagen;     // capa de abajo (el fondo)
     private JLabel etiquetaCancion;    // capa intermedia (imagen de la canción)
     private BarraProgreso barraProgreso;
+    private PanelInformacionAudio panelInfo;
+    
     
     private static final float OPACIDAD_SONANDO = 1.0f;
     private static final float OPACIDAD_PAUSA = 0.35f;
@@ -52,6 +56,10 @@ public class Gui {
 
         // Capas: fondo (0), portada (1), marcador (2)
         JLayeredPane capas = new JLayeredPane();
+        
+        panelInfo = new PanelInformacionAudio();
+        panelInfo.setVisible(false);
+        capas.add(panelInfo, Integer.valueOf(3));
 
         etiquetaImagen = new JLabel("", JLabel.CENTER);
         etiquetaImagen.setOpaque(true);
@@ -74,6 +82,7 @@ public class Gui {
         capas.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
+            	panelInfo.setBounds(20, 20, 300, 150);
                 etiquetaImagen.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 etiquetaCancion.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 // Área de interacción y recorrido: x, y, ancho, alto
@@ -191,13 +200,28 @@ public class Gui {
 
     /** Muestra la imagen de la canción, recortada en cuadrado de tamaño fijo, con fundido. */
     private void mostrarImagen() {
+    	
+    	
+    	
         BufferedImage img = Biblioteca.getInstancia().getImagen();
+
+        
+        
+        
+        Audio actual = Biblioteca.getInstancia().getAudioActual();
+
+        if (actual != null) {
+            panelInfo.mostrarAudio(actual);
+        } else {
+            panelInfo.setVisible(false);
+        }
 
         if (img == null) {
             etiquetaCancion.setVisible(false);
             return;
         }
-
+        
+        
         int lado = 100;
         double zoom = 1.0;
         double centroX = 0.5;
