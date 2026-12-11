@@ -1,6 +1,7 @@
 package centro;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.awt.Graphics2D;
 import javax.swing.*;
@@ -185,10 +186,11 @@ public class Gui {
 
             boton.setIcon(new ImageIcon(escalada));
         } catch (Exception ex) {
-            boton.setText("Panel secundario");
+            boton.setText("Biblioteca");
             System.out.println("No se pudo cargar la imagen: " + ruta);
         }
 
+        boton.setForeground(Color.WHITE);
         boton.setBorderPainted(false);
         boton.setContentAreaFilled(false);
         boton.setFocusPainted(false);
