@@ -7,21 +7,25 @@ import javax.swing.*;
 
 public class Gui {
 
-    private static final String RUTA_ICONO = "icono.png";
+    private static  String RUTA_ICONO = "C:\\Users\\Juan\\eclipse-workspace\\UltimoTaller\\materiales\\imagenes\\boton biblioteca.png";
 
     private JFrame ventanaPrincipal;
-    private JDialog ventanaSecundaria;
     private JLabel etiquetaImagen;     // capa de abajo (el fondo)
     private JLabel etiquetaCancion;    // capa de arriba (imagen de la canción)
-    private Timer temporizadorFundido;
-    private Timer temporizadorFondo;     // fundido del fondo
     private boolean fondoMostrado = false;
-    private int fondoW, fondoH;   // atributos nuevos
+
+    private Selector selector;
+    private TransicionImagen transicionFondo = new FundidoOpacidad(1.0f, 1500);
+    private TransicionImagen transicionCancion = new FundidoOpacidad(0.4f, 500);
+    
+
+    private BarraProgreso barraProgreso;
+    
 
     public void iniciar() {
         SwingUtilities.invokeLater(() -> {
             crearVentanaPrincipal();
-            programar(1500, this::mostrarVentanaSecundaria);
+            programar(1500, selector::mostrar);
         });
     }
 
@@ -41,10 +45,11 @@ public class Gui {
         ventanaPrincipal.setExtendedState(JFrame.MAXIMIZED_BOTH);
         ventanaPrincipal.getContentPane().setBackground(negro);
 
+        // Panel secundario (se crea la primera vez que se muestra)
+        selector = new Selector(ventanaPrincipal, this::mostrarImagen);
+
         // Capas: fondo abajo, imagen de la canción arriba
         JLayeredPane capas = new JLayeredPane();
-        
-        
 
         etiquetaImagen = new JLabel("", JLabel.CENTER);
         etiquetaImagen.setOpaque(true);
@@ -54,8 +59,7 @@ public class Gui {
         etiquetaCancion.setOpaque(false);       // deja ver el fondo alrededor
         etiquetaCancion.setVisible(false);      // oculta hasta que se reproduzca algo
         etiquetaCancion.setBorder(BorderFactory.createEmptyBorder(0, 0, 100, -350));
-        
-        
+
         capas.add(etiquetaImagen, Integer.valueOf(0));   // capa de abajo
         capas.add(etiquetaCancion, Integer.valueOf(1));  // capa de arriba
 
@@ -66,28 +70,44 @@ public class Gui {
                 etiquetaImagen.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 etiquetaCancion.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 mostrarFondo();
+                barraProgreso.setBounds(1000000, 10000000, 10000, 100000);
+//              x    y                       ancho alto
             }
         });
 
         ventanaPrincipal.add(capas, "Center");
 
         // Botón con aspecto de imagen, abajo a la izquierda
-        JButton botonPanel = crearBotonImagen(RUTA_ICONO, 40, 40);
-        botonPanel.addActionListener(e -> mostrarVentanaSecundaria());
+        JButton botonPanel = crearBotonImagen(RUTA_ICONO, 160, 60);
+        botonPanel.addActionListener(e -> selector.mostrar());
 
+        // Barra de progreso (siempre visible; se mueve cuando hay una canción sonando)
+        barraProgreso = new BarraProgreso(200, 16, 16);
+        //                                                  alto barra ^   ^  ^ ancho y alto del marcador
+        barraProgreso.setAlMover(p -> Biblioteca.getInstancia().saltarA(p));
         JPanel barra = new JPanel();
         barra.setLayout(new BoxLayout(barra, BoxLayout.X_AXIS));
         barra.setBackground(negro);
         barra.add(botonPanel);
-        barra.add(Box.createHorizontalGlue());          // empuja el botón a la izquierda
+        barra.add(Box.createHorizontalStrut(15));   // separación entre el botón y la barra
+        barra.add(barraProgreso);                   // ocupa el resto del ancho
+        barra.add(Box.createHorizontalStrut(15));
         ventanaPrincipal.add(barra, "South");
+
+        // Actualiza la barra 20 veces por segundo
+        Timer actualizador = new Timer(50, e -> {
+            if (barraProgreso.isArrastrando()) return;   // <- nuevo
+            long total = Biblioteca.getInstancia().getDuracionMicros();
+            long actual = Biblioteca.getInstancia().getPosicionMicros();
+            barraProgreso.setProgreso(total > 0 ? (double) actual / total : 0);
+        });
+        actualizador.start();
 
         ventanaPrincipal.setVisible(true);
     }
 
-    /** Dibuja el fondo (imagen de Biblioteca) llenando toda la capa de abajo. */
+    /** Dibuja el fondo llenando toda la capa de abajo; la primera vez entra con fundido. */
     private void mostrarFondo() {
-    	
         int w = etiquetaImagen.getWidth();
         int h = etiquetaImagen.getHeight();
         if (w <= 0 || h <= 0) return;
@@ -130,21 +150,17 @@ public class Gui {
         }
 
         if (fondoMostrado) {
-            // Si el fundido sigue en curso, solo se interrumpe cuando cambia el tamaño
-            boolean animando = temporizadorFondo != null && temporizadorFondo.isRunning();
-            if (animando && w == fondoW && h == fondoH) return;
-            if (temporizadorFondo != null) temporizadorFondo.stop();
+            // Redimensionado: se muestra directo, sin animación
+            transicionFondo.cancelar();
             etiquetaImagen.setIcon(new ImageIcon(escalada));
         } else {
+            // Primera vez: fundido de entrada
             fondoMostrado = true;
-            fondoW = w;
-            fondoH = h;
-            temporizadorFondo = iniciarFundido(etiquetaImagen, temporizadorFondo, escalada, 1.0f, 1500);
+            transicionFondo.mostrar(etiquetaImagen, escalada);
         }
     }
 
-    /** Muestra la imagen de la canción, recortada en cuadrado de tamaño fijo, sobre el fondo. */
-    /** Muestra la imagen de la canción con un fundido de entrada (opacidad 0 -> final). */
+    /** Muestra la imagen de la canción, recortada en cuadrado de tamaño fijo, con fundido. */
     private void mostrarImagen() {
         BufferedImage img = Biblioteca.getInstancia().getImagen();
 
@@ -153,7 +169,7 @@ public class Gui {
             return;
         }
 
-        int lado = 150;
+        int lado = 100;
         double zoom = 1.0;
         double centroX = 0.5;
         double centroY = 0.5;
@@ -166,49 +182,12 @@ public class Gui {
 
         BufferedImage zona = img.getSubimage(x, y, recorte, recorte);
 
-        // Imagen base ya recortada y escalada (se escala una sola vez)
         BufferedImage base = new BufferedImage(lado, lado, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = base.createGraphics();
         g2.drawImage(zona, 0, 0, lado, lado, null);
         g2.dispose();
 
-        temporizadorFundido = iniciarFundido(etiquetaCancion, temporizadorFundido, base, 0.60f, 500);
-    }
-
-    /** Anima la opacidad de la imagen desde 0 hasta opacidadFinal. */
-    /** Anima la opacidad de una imagen sobre una etiqueta, de 0 a opacidadFinal. */
-    private Timer iniciarFundido(JLabel etiqueta, Timer anterior,BufferedImage base, float opacidadFinal, int duracionMs) {
-        if (anterior != null) {
-            anterior.stop();                 // cancela un fundido previo de esa etiqueta
-        }
-
-        int intervalo = 25;
-        int pasos = Math.max(1, duracionMs / intervalo);
-        int[] paso = {0};
-
-        etiqueta.setIcon(null);
-        etiqueta.setVisible(true);
-
-        Timer t = new Timer(intervalo, e -> {
-            paso[0]++;
-            float opacidad = opacidadFinal * Math.min(1f, (float) paso[0] / pasos);
-
-            BufferedImage cuadro = new BufferedImage(
-                    base.getWidth(), base.getHeight(), BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = cuadro.createGraphics();
-            g.setComposite(java.awt.AlphaComposite.getInstance(
-                    java.awt.AlphaComposite.SRC_OVER, opacidad));
-            g.drawImage(base, 0, 0, null);
-            g.dispose();
-
-            etiqueta.setIcon(new ImageIcon(cuadro));
-
-            if (paso[0] >= pasos) {
-                ((Timer) e.getSource()).stop();
-            }
-        });
-        t.start();
-        return t;
+        transicionCancion.mostrar(etiquetaCancion, base);
     }
 
     /** Crea un botón que se ve únicamente como la imagen indicada. */
@@ -233,90 +212,11 @@ public class Gui {
         boton.setContentAreaFilled(false);
         boton.setFocusPainted(false);
         boton.setOpaque(false);
+        boton.setBorder(BorderFactory.createEmptyBorder());           // sin borde interno
+        boton.setMargin(new java.awt.Insets(0, 0, 0, 0));             // sin margen interno
+        boton.setPreferredSize(new java.awt.Dimension(ancho, alto));  // el botón mide igual que la imagen
+        boton.setMaximumSize(new java.awt.Dimension(ancho, alto));  
 
         return boton;
-    }
-
-    // ---------------- Ventana secundaria ----------------
-
-    /** Crea la ventana secundaria solo la primera vez; después solo la muestra. */
-    private void mostrarVentanaSecundaria() {
-        if (ventanaSecundaria == null) {
-            crearVentanaSecundaria();
-        }
-        ventanaSecundaria.setVisible(true);
-        ventanaSecundaria.toFront();
-    }
-
-    private void crearVentanaSecundaria() {
-        ventanaSecundaria = new JDialog(ventanaPrincipal, "Panel secundario", false);
-
-        int anchoPantalla = ventanaPrincipal.getWidth();
-        int altoPantalla = ventanaPrincipal.getHeight();
-
-        int ancho = anchoPantalla * 7 / 24;
-        int alto = altoPantalla / 2;
-        int x = ventanaPrincipal.getX();                              // izquierda
-        int y = ventanaPrincipal.getY() + altoPantalla - alto;        // abajo
-
-        ventanaSecundaria.setDefaultCloseOperation(JDialog.HIDE_ON_CLOSE);
-        ventanaSecundaria.setResizable(true);
-        ventanaSecundaria.setBounds(x, y, ancho, alto);
-
-        // Los márgenes del content pane dejan el cuadro a la izquierda, con ancho fijo
-        int anchoCuadro = (int) (anchoPantalla / 3 * 0.4);
-        int margenV = (int) (alto * 0.15);
-        int margenDer = Math.max(10, ancho - anchoCuadro - 30);
-
-        JPanel contenido = (JPanel) ventanaSecundaria.getContentPane();
-        contenido.setBorder(BorderFactory.createEmptyBorder(margenV, 10, margenV, margenDer));
-        contenido.add(crearCuadroCanciones(), "Center");
-    }
-
-    /** Cuadro negro "General" con la lista de canciones. */
-    private JScrollPane crearCuadroCanciones() {
-        var negro = UIManager.getColor("textText");
-        var blanco = UIManager.getColor("text");
-        var gris = UIManager.getColor("controlShadow");
-
-        var audios = Biblioteca.getInstancia().getAudios();
-
-        DefaultListModel<String> modelo = new DefaultListModel<>();
-        for (var a : audios) {
-            modelo.addElement(a.getTitulo());      // <- ajusta al método real de Audio
-        }
-
-        JList<String> lista = new JList<>(modelo);
-        lista.setBackground(negro);
-        lista.setForeground(blanco);
-        lista.setSelectionBackground(gris);
-        lista.setSelectionForeground(blanco);
-        lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
-        // Al seleccionar una canción: se reproduce y se muestra su imagen sobre el fondo
-     // Al hacer clic en una canción (incluso si ya estaba seleccionada): se reproduce desde el inicio
-        lista.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mousePressed(java.awt.event.MouseEvent e) {
-                int i = lista.locationToIndex(e.getPoint());
-                // locationToIndex devuelve el item más cercano, así que se comprueba que el clic cayó sobre él
-                if (i >= 0 && lista.getCellBounds(i, i).contains(e.getPoint())) {
-                    Biblioteca.getInstancia().cargarImagen(i);
-                    mostrarImagen();
-                    Biblioteca.getInstancia().reproducir(audios.get(i));
-                }
-            }
-        });
-
-        JScrollPane cuadro = new JScrollPane(lista);
-        cuadro.getViewport().setBackground(negro);
-
-        var borde = BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(gris, 2), "General");
-        borde.setTitleColor(blanco);
-        borde.setTitleJustification(2);      // 2 = centrado
-        cuadro.setBorder(borde);
-
-        return cuadro;
     }
 }

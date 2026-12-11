@@ -95,4 +95,11 @@ public class Biblioteca {
     public BufferedImage getImagen() {
         return imagenActual;
     }
+    /** Salta a la posición indicada (0.0 a 1.0) de la canción actual. */
+    public void saltarA(double proporcion) {
+        if (clipActual != null) {
+            double p = Math.max(0, Math.min(1, proporcion));
+            clipActual.setMicrosecondPosition((long) (p * clipActual.getMicrosecondLength()));
+        }
+    }
 }
