@@ -20,6 +20,10 @@ public class Gui {
     private PanelInformacionAudio panelInfo;
     
     
+    
+    private static final String RUTA_PAUSA = "materiales/imagenes/Pausa.png";   // tu imagen
+    private JButton botonPausa;
+    private BufferedImage imagenPausa;
     private static final float OPACIDAD_SONANDO = 1.0f;
     private static final float OPACIDAD_PAUSA = 0.35f;
 
@@ -79,10 +83,15 @@ public class Gui {
         capas.add(etiquetaCancion, Integer.valueOf(1));
         capas.add(barraProgreso, Integer.valueOf(2));
 
+        botonPausa = crearBotonImagen(RUTA_PAUSA, 44, 44);
+        botonPausa.addActionListener(e -> Biblioteca.getInstancia().alternarPausa());
+        capas.add(botonPausa, Integer.valueOf(3));
+        
         capas.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
             	panelInfo.setBounds(20, 20, 300, 150);
+            	botonPausa.setBounds(790, capas.getHeight() - 130, 44, 44);
                 etiquetaImagen.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 etiquetaCancion.setBounds(0, 0, capas.getWidth(), capas.getHeight());
                 // Área de interacción y recorrido: x, y, ancho, alto
@@ -116,12 +125,7 @@ public class Gui {
         ventanaPrincipal.setVisible(true);
         
         
-        JButton play = new JButton();
-        
-        play.addActionListener(e -> Biblioteca.alternarPausa());
-        
-        
-        
+
         
         
         

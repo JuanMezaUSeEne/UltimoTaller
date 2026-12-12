@@ -1,9 +1,17 @@
 package audios;
 
-public class NormalStrat implements SiguienteTrack{
+import java.util.ArrayList;
 
-	@Override
-	public int señalar() {
+public class NormalStrat extends Reproduccion implements SiguienteTrack{
+
+	public NormalStrat() {
+		super();
+	}
+
+
+
+	
+	public static int señalar(ArrayList<Audio> playlist, Audio actual) {
 		// TODO Auto-generated method stub
 		return 0;
 	}

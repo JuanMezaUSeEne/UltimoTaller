@@ -41,5 +41,7 @@ public class Cancion extends Audio {
         return getTitulo() + " - " + artista + " (" + genero + ")";
     }
 
-
+    public String getatr2() {
+    	return genero;
+    }
 }

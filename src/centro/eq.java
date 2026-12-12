@@ -47,7 +47,7 @@ public class eq extends javax.swing.JPanel {
         jButton1.setText("Añadir preset");
         jButton1.addActionListener(this::jButton1ActionPerformed);
 
-        jButton2.setText("jButton2");
+        jButton2.setText("no alcance");
 
         jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(null));
 
@@ -57,11 +57,11 @@ public class eq extends javax.swing.JPanel {
 
         jSlider3.setOrientation(javax.swing.JSlider.VERTICAL);
 
-        jTextField1.setText("jTextField1");
+        jTextField1.setText("adorno nomas Dx");
 
-        jTextField2.setText("jTextField2");
+        jTextField2.setText("almenos");
 
-        jTextField3.setText("jTextField3");
+        jTextField3.setText("hice la maqueta");
 
         jScrollBar1.setOrientation(javax.swing.JScrollBar.HORIZONTAL);
 

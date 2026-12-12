@@ -15,7 +15,7 @@ public class AudioFactory {
         }
 
         String tipo = datos[0].trim();
-        System.out.println(tipo+(tipo.equals("cancion")));
+        //System.out.println(tipo.equals("cancion"));
         switch (tipo.toLowerCase()) {
 
             case "cancion":

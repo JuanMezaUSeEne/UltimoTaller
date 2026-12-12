@@ -22,6 +22,8 @@ public class EpisodioPodcast extends Audio {
     public int getNumeroEpisodio() {
         return numeroEpisodio;
     }
+    
+    public int getNum() { return getNumeroEpisodio();}
 
     public void setNombrePodcast(String nombrePodcast) {
         this.nombrePodcast = nombrePodcast;
@@ -41,6 +43,9 @@ public class EpisodioPodcast extends Audio {
     public String getInformacion() {
         return nombrePodcast + " - Episodio " + numeroEpisodio
                + ": " + getTitulo();
+    }
+    public String getatr2() {
+    	return nombrePodcast;
     }
 }
 

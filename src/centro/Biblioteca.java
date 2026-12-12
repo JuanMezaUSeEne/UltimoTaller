@@ -11,9 +11,12 @@ import java.awt.image.BufferedImage;
 
 import audios.Audio;
 import audios.Playlist;
+import audios.PodcaStrat;
+import audios.Reproduccion;
+import audios.SiguienteTrack;
 import audios.AudioFactory;
 
-public class Biblioteca {
+public class Biblioteca implements Biblioface {
 
     private static Biblioteca instancia;
 
@@ -23,6 +26,7 @@ public class Biblioteca {
     private static Clip clipActual;
     private static boolean pausado = false;
     private Audio audioActual;
+    private Reproduccion OrdReproduccion;
 
     private Biblioteca() {
         audios = new ArrayList<>();
@@ -58,6 +62,10 @@ public class Biblioteca {
 
     /** Detiene la canción actual (si hay) y reproduce la indicada. */
     public void reproducir(Audio audio) {
+        audioActual = audio;
+        if(audioActual.getTipo().equals("podcast")) {
+        	OrdReproduccion = new PodcaStrat();
+        }
         try {
             detener();
             AudioInputStream ais = AudioSystem.getAudioInputStream(new java.io.File(audio.getRutaSonido()));
@@ -67,6 +75,10 @@ public class Biblioteca {
         } catch (Exception ex) {
             System.out.println("No se pudo reproducir: " + audio.getRutaSonido());
             ex.printStackTrace();
+        }
+        if(clipActual.getMicrosecondPosition() >= clipActual.getMicrosecondLength()) {
+        	
+        	reproducir(audios.get(SiguienteTrack.señalar(audios, audioActual)));
         }
     }
 
@@ -78,7 +90,7 @@ public class Biblioteca {
         }
     }
 
-    public static void alternarPausa() {
+    public  void alternarPausa() {
         if (clipActual == null) return;
         if (pausado) {
             if (clipActual.getMicrosecondPosition() >= clipActual.getMicrosecondLength()) {

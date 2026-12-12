@@ -1,4 +1,7 @@
-cancion;jazz;juanM;jazz;materiales\audios\jazz.wav;C:\Users\Juan\Pictures\e.png
-podcast;A;letras;1;materiales\audios\podcast A.wav;
-podcast;b;letras;2;materiales\audios\podcast b.wav;
-podcast;C;letras;3;materiales\audios\podcast C.wav;
+cancion;jazz;juanM;jazz;materiales\audios\jazz.wav;materiales\imagenes\IMG_20261209_212950.jpg
+podcast;1;numeros;1;materiales\audios\arreglados\cancion-001.wav;materiales\imagenes\251be8db-3f72-496a-927b-e42c3d69c0f5.png
+cancion;lala;lolo;funk;materiales\audios\arreglados\cancion.wav;materiales\imagenes\IMG_20261209_213421.jpg
+podcast;2;numeros;2;materiales\audios\arreglados\cancion-002.wav;materiales\imagenes\251be8db-3f72-496a-927b-e42c3d69c0f5.png
+podcast;2;numeros;2;materiales\audios\arreglados\cancion-001.wav;materiales\imagenes\251be8d3f72-496a-927b-e42c3d69c0f5.png
+
+

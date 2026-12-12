@@ -1,9 +1,16 @@
 package audios;
 
-public class AleatorioStrat implements SiguienteTrack{
+import java.util.ArrayList;
 
-	@Override
-	public int señalar() {
+public class AleatorioStrat extends Reproduccion implements SiguienteTrack{
+
+	public AleatorioStrat() {
+		super();
+	}
+
+
+
+	public static int señalar(ArrayList<Audio> playlist, Audio ac) {
 		// TODO Auto-generated method stub
 		return 0;
 	}

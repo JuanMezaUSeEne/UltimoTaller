@@ -61,5 +61,9 @@ public abstract class Audio{
 	public abstract void reproducir();
 
     public abstract String getInformacion();
+    
+    public abstract String getatr2();
+    
+    public int getNum() {return 0;}
    
 }

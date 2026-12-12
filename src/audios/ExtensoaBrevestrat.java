@@ -1,9 +1,17 @@
 package audios;
 
-public class ExtensoaBrevestrat implements SiguienteTrack{
+import java.util.ArrayList;
 
-	@Override
-	public int señalar() {
+public class ExtensoaBrevestrat extends Reproduccion implements SiguienteTrack{
+
+	public ExtensoaBrevestrat() {
+		super();
+	}
+
+
+
+	
+	public static int señalar(ArrayList<Audio> playlist, Audio actual) {
 		// TODO Auto-generated method stub
 		return 0;
 	}
